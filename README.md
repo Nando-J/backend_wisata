@@ -41,7 +41,14 @@ mengakses endpoint terlindungi memakai Bearer access token.
 
 Saat startup, tabel baru dibuat otomatis. Jika tabel `pemesanan` lama belum
 memiliki kolom `user_id`, API menambahkannya sebagai kolom nullable agar data
-lama tetap ada. Pemesanan lama tanpa pemilik hanya dapat dilihat admin.
+lama tetap ada. Jika tabel `destinasi` lama belum memiliki kolom `foto_url`,
+API juga menambahkannya sebagai kolom nullable; migrasi SQL manual tersedia di
+`migrations/20261119_add_foto_url_to_destinasi.sql`. Pemesanan lama tanpa
+pemilik hanya dapat dilihat admin.
+
+Field `foto_url` pada destinasi bersifat opsional (maksimal 500 karakter).
+Client dapat mengirimkannya saat membuat atau memperbarui destinasi; jika
+tidak dikirim, nilai respons adalah `null`.
 
 ## Registrasi dan login
 

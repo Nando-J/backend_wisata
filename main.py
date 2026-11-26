@@ -26,6 +26,7 @@ from models import (
     Destinasi,
     DestinasiCreate,
     DestinasiRead,
+    DestinasiUpdate,
     JadwalBase,
     JadwalKunjungan,
     JadwalRead,
@@ -61,6 +62,7 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     validate_auth_config()
     SQLModel.metadata.create_all(engine)
     _migrate_existing_bookings()
+    _migrate_existing_destinasi()
     _create_bootstrap_admin()
     yield
 
@@ -213,6 +215,20 @@ def _migrate_existing_bookings() -> None:
                     "FOREIGN KEY (user_id) REFERENCES pengguna (id)"
                 )
             )
+
+
+def _migrate_existing_destinasi() -> None:
+    inspector = inspect(engine)
+    if "destinasi" not in inspector.get_table_names():
+        return
+    columns = {column["name"] for column in inspector.get_columns("destinasi")}
+    if "foto_url" in columns:
+        return
+
+    with engine.begin() as connection:
+        connection.execute(
+            text("ALTER TABLE destinasi ADD COLUMN foto_url VARCHAR(500) NULL")
+        )
 
 
 @app.get("/", tags=["Umum"])
@@ -661,7 +677,7 @@ def get_destinasi_by_id(
 )
 def update_destinasi(
     destinasi_id: int,
-    payload: DestinasiCreate,
+    payload: DestinasiUpdate,
     session: Session = Depends(get_session),
 ) -> dict:
     destinasi = session.get(Destinasi, destinasi_id)
@@ -674,6 +690,7 @@ def update_destinasi(
     destinasi.nama = payload.nama
     destinasi.deskripsi = payload.deskripsi
     destinasi.lokasi = payload.lokasi
+    destinasi.foto_url = payload.foto_url
     destinasi.aktif = payload.aktif
     session.add(destinasi)
     session.commit()

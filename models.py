@@ -141,6 +141,7 @@ class DestinasiBase(SQLModel):
     nama: str = Field(min_length=2, max_length=150)
     deskripsi: str = Field(min_length=5, max_length=2000)
     lokasi: str = Field(min_length=2, max_length=200)
+    foto_url: str | None = Field(default=None, max_length=500)
 
 
 class Destinasi(DestinasiBase, table=True):
@@ -151,6 +152,10 @@ class Destinasi(DestinasiBase, table=True):
 
 
 class DestinasiCreate(DestinasiBase):
+    aktif: bool = True
+
+
+class DestinasiUpdate(DestinasiBase):
     aktif: bool = True
 
 
